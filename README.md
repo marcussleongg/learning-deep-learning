@@ -21,3 +21,27 @@ Documenting my journey of learning deep learning
 - dropouts, that is preventing some tokens from communicating, should be used when we scale up the model to prevent overfitting
 
 Still need to work on understanding the logic behind the loss functions of cross-entropy, negative log-likelihood, MLE, what feedforward layers exactly are
+
+2. [Building a Vision Transformer Model from Scratch with PyTorch](https://www.youtube.com/watch?v=7o1jpvapaT0) **freeCodeCamp**
+
+**Key takeaways:**
+- a similar encoder block is used in vision transformers, but it is an encoder-only architecture (at least for classification purposes)
+- we first segment an image into small, fixed-size patches (this is the equivalent of tokenization in NLP)
+- then flatten patches into a 1d vector using a linear projection layer, before using an embedding layer to map vectors into high-dimensional, dense vectors
+- we add positional embeddings to add location information (like in NLP too)
+- add CLS token, which is a special, learnable token/vector that represents the whole image, and that is also the ouput which we use for classification later on
+- use similar multi-head attention, add & norm, and feedforward in the transformer encoder layers
+- a classification head, typically multi-layer perceptron, to go from a list of logits for each class to classify them into the predefined classes and choose the highest as the classification
+- we normalize images because it allows for:
+    - faster convergence: gradients more balanced, allowing larger learning rate
+    - numerical stability: prevents extreme values that cause overflow/underflow
+    - better optimization: most optimizers (AdamW, SGD) work better with normalized input
+- an epoch is one complete pass through the entire training dataset, with multiple epochs because the model needs to see the data multiple times to learn patterns
+- we use batches because it allows for more frequent gradient updates (50000 images at once = 1 update per epoch vs 50000/128 = 391 updates per epoch) but too many epochs can lead to overfitting, and memory efficiency
+- we use a kernel size and stride (same intuition as in CNNs) without any overlap
+- *nn.Parameter* defines learnable parameters, ensuring they are tracked by models and updated during training
+- embedding dimension is the size of the vector that represents each patch after it's been transformed into a numerical representation, using a Conv2d layer to project it into the embedding space (e.g. each patch becoming a 256-dimension vector), so the model learns what information to encode in these 256 numbers
+- multi-layer perceptron is, at minimum, a 2-layer feedforward network used inside each transformer block, main goal being to model complex, non-linear relationship between inputs and outputs
+- expansion through fully connected layer gives more capacity to learn complex patterns
+- we use cross entropy loss since this is a multiclass classification problem, where the optimizer updates model parameters to minimize loss
+- we can use data augmentation techniques to improve the model's accuracy, like random crop to learn more from focused areas, random horizontal flip, color jitter to randomly change brightness, contrast, saturation, hue
